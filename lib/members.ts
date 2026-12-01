@@ -18,6 +18,7 @@ import {
 type Row = {
   display_name: string | null;
   about_me: string | null;
+  avatar_url: string | null;
   gender: string | null;
   seeking: string | null;
   city: string | null;
@@ -46,7 +47,7 @@ function isoDate(value: Date | string | null): string {
 
 export async function getMemberProfile(userId: number): Promise<MemberProfile> {
   const { rows } = await pool.query<Row>(
-    `SELECT display_name, about_me, gender, seeking, city, country,
+    `SELECT display_name, about_me, avatar_url, gender, seeking, city, country,
             date_of_birth, religion, relationship_type, wants_children,
             visible_in_matching
        FROM member_profiles WHERE user_id = $1`,
@@ -68,6 +69,7 @@ export async function getMemberProfile(userId: number): Promise<MemberProfile> {
   return {
     displayName: row.display_name ?? "",
     aboutMe: row.about_me ?? "",
+    avatarUrl: row.avatar_url ?? "",
     gender: row.gender ?? "",
     seeking: row.seeking ?? "",
     city: row.city ?? "",
@@ -156,7 +158,12 @@ export async function saveMemberProfile(
     }
 
     await client.query("COMMIT");
-    return { ok: true, value: p };
+    /* Read it back rather than echoing what was validated. The validator
+       deliberately blanks avatarUrl — the photo is set by the upload route,
+       not by this form — so returning its output would tell the page the
+       member has no picture and make it vanish from the screen until a
+       reload. What is in the database is the truth. */
+    return { ok: true, value: await getMemberProfile(userId) };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;

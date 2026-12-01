@@ -156,6 +156,10 @@ export type MemberProfile = {
   displayName: string;
   /** A short self-description. The ONLY free text on a member profile. */
   aboutMe: string;
+  /** Where the profile photo lives. Set by /api/me/avatar, never by the
+      profile form — a URL a client could choose would let anyone point their
+      avatar at any image on the internet, including one they can swap later. */
+  avatarUrl: string;
   gender: string;
   seeking: string;
   city: string;
@@ -172,6 +176,7 @@ export type MemberProfile = {
 export const EMPTY_MEMBER_PROFILE: MemberProfile = {
   displayName: "",
   aboutMe: "",
+  avatarUrl: "",
   gender: "",
   seeking: "",
   city: "",
@@ -305,6 +310,13 @@ export function validateProfile(
          not lose the whole save — and the column is varchar(400), so an
          untruncated value would be a database error rather than a message. */
       aboutMe: str(raw.aboutMe, MAX_ABOUT_ME),
+      /* DELIBERATELY NOT TAKEN FROM THE REQUEST. The photo is set by the
+         upload route, which puts the bytes in our own store. Accepting a URL
+         here would let anyone point their avatar at any address on the
+         internet — including one that serves something harmless during
+         review and something else afterwards. saveMemberProfile preserves
+         whatever is already stored. */
+      avatarUrl: "",
       gender: oneOf(raw.gender, GENDER_IDS),
       seeking: oneOf(raw.seeking, SEEKING_IDS),
       city: str(raw.city, 80),

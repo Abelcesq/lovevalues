@@ -100,6 +100,10 @@ if (!url) {
        person's written answers cannot fit. A SECOND free-text column is how a
        bounded schema stops being one; argue for it in the migration. */
     'member_profiles.about_me',
+    /* db/008 — where the profile photo lives. The URL, never the bytes: an
+       image is the largest thing a member could put in this database, and
+       the privacy wall check fails on any column that could hold one. */
+    'member_profiles.avatar_url',
     'member_profiles.gender',
     'member_profiles.seeking',
     'member_profiles.city',

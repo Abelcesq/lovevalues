@@ -457,6 +457,34 @@ Until the key is set, `/forgot` tells people plainly that reset is not
 switched on rather than promising an email that will never arrive. That is
 deliberate — the alternative is someone refreshing their inbox for an hour.
 
+### Switch on profile photos
+
+Photos cannot live in Postgres (the privacy-wall check fails on any column
+that could hold one) and cannot live on the dyno (Heroku discards its
+filesystem on every restart, so a photo uploaded Monday is a broken image by
+Wednesday). They need an object store.
+
+Cloudinary, because it also does the resize and — more importantly — strips
+the EXIF on the way in:
+
+1. cloudinary.com → sign up → Dashboard shows the cloud name, API key and
+   API secret.
+
+```powershell
+heroku config:set CLOUDINARY_CLOUD_NAME=... -a lovevalues
+heroku config:set CLOUDINARY_API_KEY=... -a lovevalues
+heroku config:set CLOUDINARY_API_SECRET=... -a lovevalues
+```
+
+Until all three are set, the Add-a-photo button says uploads are not switched
+on and the rest of the profile saves normally.
+
+**⚠ MODERATION IS NOT BUILT.** A product that accepts photographs from
+strangers receives explicit images; that is not a maybe. Nothing inspects
+what is in a picture today. It is tolerable only because no member can see
+another member's profile yet. Before any directory ships, this needs
+Cloudinary's moderation add-on or a human approving each photo.
+
 ### When sign-in fails with "Configuration"
 
 Auth.js answers every broken sign-in with the single word `Configuration` and

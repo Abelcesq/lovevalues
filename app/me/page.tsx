@@ -1,8 +1,16 @@
 "use client";
 
-import { ArrowRight, Check, FileText, Pencil, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Camera,
+  Check,
+  FileText,
+  Pencil,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Footer, Nav } from "@/components/Chrome";
 import {
   ACTIVITY_GROUPS,
@@ -51,6 +59,49 @@ export default function MePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement | null>(null);
+
+  /* The photo is uploaded on its own, immediately, rather than being held
+     until "Save my profile". It goes to a different place (an object store,
+     not this database) through a different route, and pretending the two are
+     one action means a failed upload silently takes the rest of the form
+     down with it. */
+  async function uploadPhoto(file: File) {
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/me/avatar", { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.avatarUrl) {
+        setProfile((v) => ({ ...v, avatarUrl: data.avatarUrl }));
+        setDraft((v) => ({ ...v, avatarUrl: data.avatarUrl }));
+        return;
+      }
+      setPhotoError(data.message ?? data.error ?? "We couldn’t save that photo.");
+    } catch {
+      setPhotoError("We couldn’t reach the server. The photo wasn’t saved.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      const res = await fetch("/api/me/avatar", { method: "DELETE" });
+      if (res.ok) {
+        setProfile((v) => ({ ...v, avatarUrl: "" }));
+        setDraft((v) => ({ ...v, avatarUrl: "" }));
+      }
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -141,7 +192,15 @@ export default function MePage() {
         <div className="wrap wrap-narrow">
           <div className="module-open">
             <span className="eyebrow">My profile</span>
-            <h1>{profile.displayName || "Your profile"}</h1>
+            <div className="me-head">
+              {profile.avatarUrl && (
+                <span className="avatar">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={profile.avatarUrl} alt="" />
+                </span>
+              )}
+              <h1>{profile.displayName || "Your profile"}</h1>
+            </div>
             <p>
               This is the part of Love Values that other members could one day
               see. Your answers and your reflection are not part of it — they
@@ -164,6 +223,61 @@ export default function MePage() {
             </div>
           ) : editing ? (
             <form onSubmit={save} className="profile-form" noValidate>
+              <div className="field">
+                <label>Photo</label>
+                <div className="avatar-row">
+                  <span className="avatar">
+                    {draft.avatarUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={draft.avatarUrl} alt="" />
+                    ) : (
+                      <Camera aria-hidden="true" />
+                    )}
+                  </span>
+                  <div className="avatar-actions">
+                    <input
+                      ref={fileInput}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      hidden
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadPhoto(f);
+                        /* Cleared so choosing the SAME file again still
+                           fires a change event. */
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      disabled={photoBusy}
+                      onClick={() => fileInput.current?.click()}
+                    >
+                      {photoBusy
+                        ? "Uploading…"
+                        : draft.avatarUrl
+                          ? "Change photo"
+                          : "Add a photo"}
+                    </button>
+                    {draft.avatarUrl && !photoBusy && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={removePhoto}
+                      >
+                        <Trash2 aria-hidden="true" /> Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {photoError && <p className="field-error">{photoError}</p>}
+                <p className="field-hint">
+                  A clear photo of your face. JPEG, PNG or WebP, up to 6 MB.
+                  Location data is removed before it is stored.
+                </p>
+              </div>
+
               <Text
                 id="displayName"
                 label="Name"
