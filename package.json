@@ -12,7 +12,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:check": "node scripts/db-check.mjs",
-    "db:prune": "node scripts/db-prune.mjs"
+    "db:prune": "node scripts/db-prune.mjs",
+    "db:comp": "node scripts/db-comp.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
