@@ -47,5 +47,35 @@ export async function GET() {
        guess, and `false` here is almost always the whole answer. */
     sessionSecret: authStatus.sessionSecret,
     signInWorks: authStatus.sessionSecret && db.ok && db.tables === true,
+
+    /**
+     * ── CAN THIS SITE ACTUALLY PRODUCE A REFLECTION ──────────────────────
+     * Added for the stranger test. Someone is about to spend an hour
+     * writing honestly about their parents' marriage; a reflection that
+     * fails to generate at the end wastes the whole of it, and the tester.
+     *
+     * Booleans only, like everything else here. That a site has an engine
+     * key configured is not a secret — the VALUE is, which is why the way
+     * to check this must never be `heroku config:get`.
+     *
+     * READ THE CAVEAT. `true` means a key is PRESENT. It does not mean the
+     * key is valid, unexpired, or has credit left, and this endpoint
+     * deliberately does not find out: a health check that calls a frontier
+     * model is a health check that costs money every time anyone loads it,
+     * and is a free way for a stranger to spend the budget. The only real
+     * confirmation is generating one reflection yourself.
+     */
+    synthesisEngine: Boolean(process.env.ANTHROPIC_API_KEY),
+    /* The resilience lane. Inert by default and that is fine — it only
+       retries a FAILED Anthropic call. False here is not a problem. */
+    fallbackEngine: Boolean(process.env.OPENROUTER_API_KEY),
+    /* Can email leave this site? Password reset is unusable without it. */
+    email: Boolean(process.env.RESEND_API_KEY),
+    /* Everything a stranger needs in order to get all the way through. */
+    readyForStranger:
+      authStatus.sessionSecret &&
+      db.ok &&
+      db.tables === true &&
+      Boolean(process.env.ANTHROPIC_API_KEY),
   });
 }

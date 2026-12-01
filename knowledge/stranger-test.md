@@ -47,9 +47,27 @@ bounded column. Worth building at tester five, not tester one.
    heroku run "npm run db:comp -- --email them@example.com --grant" -a lovevalues
    ```
 
-2. **Check the engine is configured.** `ANTHROPIC_API_KEY` set, and
-   `heroku run "npm run db:check" -a lovevalues` showing all migrations
-   applied. A reflection that fails to generate wastes the tester entirely.
+2. **Check the site is ready.** Open this in a browser:
+
+   **https://lovevalues.com/api/auth-status**
+
+   You want `"readyForStranger": true`. It means a session secret, a
+   database that answers, the schema current, and an engine key present.
+
+   Never use `heroku config:get ANTHROPIC_API_KEY` — that prints the key to
+   your screen, which is how three keys have had to be rotated already.
+   This endpoint answers in booleans for exactly that reason.
+
+   **The caveat matters.** `synthesisEngine: true` means a key is PRESENT. It
+   does not mean the key is valid, unexpired, or has credit. The endpoint
+   deliberately does not check, because a health check that calls a frontier
+   model costs money every time anyone loads it.
+
+3. **Do the whole run yourself first, on production.** This is the only real
+   confirmation, and it is worth the hour. Comp your own account, answer the
+   four modules properly, and generate a reflection. It proves the key works,
+   rehearses the comp flow, and means the first time anything surprises you it
+   is not while a stranger is watching.
 
 3. **Tell them the time honestly.** The method itself says 30 to 120 minutes.
    Someone who budgeted twenty minutes will rush the answers, and shallow
