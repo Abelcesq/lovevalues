@@ -162,6 +162,24 @@ worth paying for. Not scale. Not marketing. One honest validation.
    run the stranger test first. See `skills/deploy-and-payments/SKILL.md`,
    which carries the `www.`-webhook trap and the rest.
 
+## The standard — read this, and hold him to it
+
+`knowledge/standard-of-excellence.md` carries twelve operating principles the
+CEO set on 2026-12-01 and asked to be held to, **including being told when he
+drifts from them.** That second half is the instruction, not a courtesy: a
+principle nobody will name out loud while it is being broken is a preference,
+not a standard.
+
+The four live ones in this project, with the evidence, are in that file. The
+sharpest is allocation: this file has said since July that the only thing
+that matters is proving the method survives contact with a stranger, and in
+the months since, the stranger test has received no hours while everything
+around it has. That may be the right call — it should be a decision, not a
+drift.
+
+Say it in one sentence when it applies, then get on with the work. A reminder
+that arrives as a sermon gets ignored, which makes it a preference again.
+
 ## The board
 
 Alex Hormozi (offer & scale) · Tony Robbins (human needs & brand) ·
