@@ -71,6 +71,17 @@ export async function GET() {
     fallbackEngine: Boolean(process.env.OPENROUTER_API_KEY),
     /* Can email leave this site? Password reset is unusable without it. */
     email: Boolean(process.env.RESEND_API_KEY),
+    /**
+     * Is EMAIL_FROM set, or is the code falling back to its default?
+     *
+     * This is the commonest way a correctly-configured Resend account still
+     * sends nothing. The default sender is noreply@lovevalues.com, and a
+     * domain Resend has not verified is refused with a 403 — which reads
+     * exactly like a bad API key and sends people to regenerate a key that
+     * was fine. Surfacing the boolean turns a log-diving session into a
+     * glance. The ADDRESS is not secret; it goes out on every email.
+     */
+    emailFromSet: Boolean(process.env.EMAIL_FROM),
     /* Everything a stranger needs in order to get all the way through. */
     readyForStranger:
       authStatus.sessionSecret &&
